@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KI-Reifegrad Check | Koerting Institute</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <style>
+        /* ========== CSS VARIABLES / CI ========== */
+        :root {
+            --primary: #c4d600;
+            --primary-dark: #a3b200;
+            --secondary: #E7017F;
+            --secondary-dark: #c50169;
+            --dark: #151A1D;
+            --dark-alt: #1b2023;
+            --dark-card: #222930;
+            --light: #f8f9f9;
+            --white: #ffffff;
+            --gray-100: #f2f2f2;
+            --gray-200: #e0e0e0;
+            --gray-300: #b0b0b0;
+            --gray-500: #6b7280;
+            --gray-700: #374151;
+            --radius: 24px;
+            --radius-sm: 12px;
+            --radius-xs: 8px;
+            --shadow: 0 4px 24px rgba(0,0,0,0.12);
+            --shadow-lg: 0 8px 40px rgba(0,0,0,0.2);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --max-width: 1200px;
+        }
+
+        /* ========== RESET & BASE ========== */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--dark);
+            color: var(--white);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ========== VIEWS ========== */
+        .view {
+            display: none;
+            min-height: 100vh;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes slideOut {
+            from { opacity: 1; transform: translateX(0); }
+            to { opacity: 0; transform: translateX(-40px); }
+        }
+
+        /* ========== HEADER ========== */
+        .header {
+            background: var(--dark-alt);
+            padding: 16px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(196, 214, 0, 0.15);
+        }
+
+        .header-inner {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--white);
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 8px;
+        }
+
+        .header-nav button {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.15);
+            color: var(--gray-300);
+            padding: 8px 16px;
+            border-radius: var(--radius);
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .header-nav button:hover,
+        .header-nav button.active {
+            background: var(--secondary);
+            border-color: var(--secondary);
+            color: var(--white);
+        }
+
+        /* ========== CONTAINER ========== */
+        .container {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ========== START VIEW ========== */
+        .start-hero {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: calc(100vh - 65px);
+            padding: 40px 24px;
+        }
+
+        .start-content {
+            max-width: 640px;
+            text-align: center;
+        }
+
+        .start-badge {
+            display: inline-block;
+            background: rgba(196, 214, 0, 0.12);
+            color: var(--primary);
+            padding: 8px 20px;
+            border-radius: var(--radius);
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+
+        .start-content h1 {
+            font-size: clamp(32px, 6vw, 56px);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, var(--white), var(--gray-300));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .start-content h1 em {
+            font-style: normal;
+            background: linear-gradient(135deg, var(--primary), #e0ff00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .start-content p {
+            font-size: 17px;
+            color: var(--gray-300);
+            margin-bottom: 40px;
+            line-height: 1.7;
+        }
+
+        .start-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--gray-300);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+            text-align: left;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 20px;
+            background: var(--dark-card);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: var(--radius-sm);
+            color: var(--white);
+            font-size: 16px;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(196, 214, 0, 0.15);
+        }
+
+        .input-group input::placeholder {
+            color: var(--gray-500);
+        }
+
+        /* ========== BUTTONS ========== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 28px;
+            border-radius: var(--radius);
+            font-size: 15px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--secondary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary);
+            color: var(--dark);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(196, 214, 0, 0.3);
+        }
+
+        .btn-primary:disabled {
+            background: var(--gray-500);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--white);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-sm {
+            padding: 10px 20px;
+            font-size: 13px;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        /* ========== SURVEY VIEW ========== */
+        .survey-wrapper {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin-bottom: 48px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .progress-label {
+            font-size: 13px;
+            color: var(--gray-300);
+            font-weight: 500;
+        }
+
+        .progress-count {
+            font-size: 13px;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--dark-card);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), #e0ff00);
+            border-radius: 3px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Question Card */
+        .question-card {
+            background: var(--dark-card);
+            border-radius: var(--radius-sm);
+            padding: 40px;
+            border: 1px solid rgba(255,255,255,0.06);
+            animation: slideIn 0.3s ease;
+        }
+
+        .question-category {
+            display: inline-block;
+            background: rgba(196, 214, 0, 0.12);
+            color: var(--primary);
+            padding: 4px 14px;
+            border-radius: var(--radius);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .question-text {
+            font-size: 22px;
+            font-weight: 700;
+            line-height: 1.3;
+            margin-bottom: 32px;
+        }
+
+        /* Answer Options */
+        .answer-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .answer-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 16px 20px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: var(--radius-xs);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .answer-option:hover {
+            background: rgba(196, 214, 0, 0.06);
+            border-color: rgba(196, 214, 0, 0.2);
+        }
+
+        .answer-option.selected {
+            background: rgba(196, 214, 0, 0.1);
+            border-color: var(--primary);
+        }
+
+        .answer-radio {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.2);
+            flex-shrink: 0;
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .answer-option.selected .answer-radio {
+            border-color: var(--primary);
+            background: var(--primary);
+        }
+
+        .answer-option.selected .answer-radio::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--dark);
+            border-radius: 50%;
+        }
+
+        .answer-level {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+
+        .answer-text {
+            font-size: 14px;
+            color: var(--gray-300);
+            line-height: 1.5;
+        }
+
+        .answer-option.selected .answer-text {
+            color: var(--white);
+        }
+
+        /* Approach Question (Special) */
+        .approach-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .approach-card {
+            padding: 24px;
+            background: rgba(255,255,255,0.03);
+            border: 2px solid rgba(255,255,255,0.08);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .approach-card:hover {
+            border-color: rgba(196, 214, 0, 0.3);
+        }
+
+        .approach-card.selected {
+            border-color: var(--primary);
+            background: rgba(196, 214, 0, 0.08);
+        }
+
+        .approach-icon {
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        .approach-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .approach-desc {
+            font-size: 13px;
+            color: var(--gray-300);
+            line-height: 1.5;
+        }
+
+        .approach-card.selected .approach-desc {
+            color: var(--white);
+        }
+
+        /* Survey Navigation */
+        .survey-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 32px;
+            gap: 16px;
+        }
+
+        /* ========== RESULT VIEW ========== */
+        .result-wrapper {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .result-header h2 {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .result-header p {
+            color: var(--gray-300);
+            font-size: 16px;
+        }
+
+        .result-score-hero {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 48px;
+            margin-bottom: 48px;
+            flex-wrap: wrap;
+        }
+
+        .score-circle {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: conic-gradient(
+                var(--primary) calc(var(--score-pct) * 1%),
+                var(--dark-card) calc(var(--score-pct) * 1%)
+            );
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .score-circle-inner {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: var(--dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .score-value {
+            font-size: 42px;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .score-label {
+            font-size: 12px;
+            color: var(--gray-300);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 4px;
+        }
+
+        .score-meta {
+            text-align: left;
+        }
+
+        .score-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .score-meta-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .score-meta-label {
+            font-size: 14px;
+            color: var(--gray-300);
+        }
+
+        .score-meta-value {
+            font-weight: 700;
+            color: var(--white);
+            margin-left: auto;
+            min-width: 30px;
+            text-align: right;
+        }
+
+        /* Radar Chart */
+        .chart-container {
+            background: var(--dark-card);
+            border-radius: var(--radius-sm);
+            padding: 32px;
+            margin-bottom: 32px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .chart-container h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 24px;
+        }
+
+        .chart-canvas-wrapper {
+            max-width: 450px;
+            margin: 0 auto;
+        }
+
+        /* Category Breakdown */
+        .category-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .category-card {
+            background: var(--dark-card);
+            border-radius: var(--radius-xs);
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .category-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .category-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .category-score {
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .category-bar {
+            height: 6px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 3px;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        .category-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .category-desc {
+            font-size: 13px;
+            color: var(--gray-300);
+            line-height: 1.5;
+        }
+
+        /* Approach Result */
+        .approach-result {
+            background: var(--dark-card);
+            border-radius: var(--radius-sm);
+            padding: 24px;
+            text-align: center;
+            margin-bottom: 32px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .approach-result h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .approach-result .approach-badge {
+            display: inline-block;
+            background: rgba(231, 1, 127, 0.12);
+            color: var(--secondary);
+            padding: 6px 18px;
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        /* Result Actions */
+        .result-actions {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* ========== DASHBOARD VIEW ========== */
+        .dashboard-wrapper {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .dashboard-header h2 {
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .dashboard-header p {
+            color: var(--gray-300);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .dashboard-controls {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-select {
+            padding: 10px 16px;
+            background: var(--dark-card);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: var(--radius-xs);
+            color: var(--white);
+            font-size: 14px;
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--dark-card);
+            border-radius: var(--radius-xs);
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--gray-300);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .stat-sub {
+            font-size: 13px;
+            color: var(--gray-500);
+            margin-top: 4px;
+        }
+
+        /* Dashboard Charts */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        /* Participants Table */
+        .participants-section {
+            background: var(--dark-card);
+            border-radius: var(--radius-sm);
+            padding: 24px;
+            border: 1px solid rgba(255,255,255,0.06);
+            margin-bottom: 32px;
+        }
+
+        .participants-section h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+
+        .participant-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .participant-row:last-child {
+            border-bottom: none;
+        }
+
+        .participant-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .participant-company {
+            font-size: 13px;
+            color: var(--gray-300);
+        }
+
+        .participant-date {
+            font-size: 12px;
+            color: var(--gray-500);
+        }
+
+        .participant-score {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .participant-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Individual Result in Dashboard */
+        .individual-results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+        }
+
+        .individual-card {
+            background: var(--dark-card);
+            border-radius: var(--radius-sm);
+            padding: 24px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .individual-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .individual-card h4 {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .individual-card .score-badge {
+            background: rgba(196, 214, 0, 0.12);
+            color: var(--primary);
+            padding: 4px 12px;
+            border-radius: var(--radius);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 80px 24px;
+            color: var(--gray-300);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            margin-bottom: 8px;
+            color: var(--white);
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        /* Admin Controls */
+        .admin-bar {
+            background: rgba(231, 1, 127, 0.08);
+            border: 1px solid rgba(231, 1, 127, 0.2);
+            border-radius: var(--radius-xs);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .admin-bar span {
+            font-size: 13px;
+            color: var(--gray-300);
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .approach-options {
+                grid-template-columns: 1fr;
+            }
+
+            .result-score-hero {
+                flex-direction: column;
+                gap: 24px;
+            }
+
+            .score-meta {
+                text-align: center;
+            }
+
+            .question-card {
+                padding: 24px;
+            }
+
+            .start-content h1 {
+                font-size: 32px;
+            }
+
+            .header-nav {
+                display: none;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .individual-results {
+                grid-template-columns: 1fr;
+            }
+
+            .category-breakdown {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .survey-nav {
+                flex-direction: column;
+            }
+
+            .participant-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+            }
+        }
+
+        /* ========== PRINT STYLES ========== */
+        @media print {
+            body {
+                background: white;
+                color: #333;
+            }
+
+            .header, .header-nav, .btn, .survey-nav,
+            .result-actions, .admin-bar, .dashboard-controls,
+            .participant-actions {
+                display: none !important;
+            }
+
+            .view {
+                display: block !important;
+                page-break-inside: avoid;
+            }
+
+            .chart-container, .category-card, .stat-card,
+            .participants-section, .individual-card, .approach-result {
+                background: #f8f9f9;
+                border: 1px solid #e0e0e0;
+                color: #333;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .category-desc, .score-meta-label, .participant-company,
+            .stat-sub, .approach-desc {
+                color: #666;
+            }
+        }
+
+        /* ========== MISC ========== */
+        .text-center { text-align: center; }
+        .mt-16 { margin-top: 16px; }
+        .mt-24 { margin-top: 24px; }
+        .mt-32 { margin-top: 32px; }
+        .mb-16 { margin-bottom: 16px; }
+        .mb-24 { margin-bottom: 24px; }
+        .mb-32 { margin-bottom: 32px; }
+
+        .divider {
+            height: 1px;
+            background: rgba(255,255,255,0.06);
+            margin: 24px 0;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--dark-card);
+            border: 1px solid var(--primary);
+            color: var(--white);
+            padding: 14px 24px;
+            border-radius: var(--radius-xs);
+            font-size: 14px;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .toast.hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== HEADER ==================== -->
+    <div class="header">
+        <div class="header-inner">
+            <div class="logo">KOERTING <span>INSTITUTE</span></div>
+            <div class="header-nav">
+                <button onclick="showView('start')" id="nav-start">Neue Umfrage</button>
+                <button onclick="showView('dashboard')" id="nav-dashboard">Dashboard</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== START VIEW ==================== -->
+    <div id="view-start" class="view active">
+        <div class="start-hero">
+            <div class="start-content">
+                <div class="start-badge">KI-Strategie-Sprint</div>
+                <h1>Dein <em>KI-Reifegrad</em> Check</h1>
+                <p>
+                    Finde heraus, wo Dein Unternehmen im Bereich Künstliche Intelligenz steht.
+                    In nur 3 Minuten erhältst Du eine fundierte Einschätzung Deines KI-Reifegrades
+                    und konkrete Handlungsempfehlungen.
+                </p>
+                <div class="start-form">
+                    <div class="input-group">
+                        <label for="company-name">Unternehmensname</label>
+                        <input type="text" id="company-name" placeholder="z.B. Mustermann GmbH" autocomplete="organization">
+                    </div>
+                    <div class="input-group">
+                        <label for="participant-name">Dein Name</label>
+                        <input type="text" id="participant-name" placeholder="z.B. Max Mustermann" autocomplete="name">
+                    </div>
+                    <button class="btn btn-primary btn-block" onclick="startSurvey()" id="btn-start">
+                        Umfrage starten
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SURVEY VIEW ==================== -->
+    <div id="view-survey" class="view">
+        <div class="survey-wrapper">
+            <div class="progress-container">
+                <div class="progress-info">
+                    <span class="progress-label" id="progress-category"></span>
+                    <span class="progress-count" id="progress-count"></span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div id="question-container"></div>
+
+            <div class="survey-nav">
+                <button class="btn btn-secondary" id="btn-prev" onclick="prevQuestion()">Zurück</button>
+                <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()">Weiter</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== RESULT VIEW ==================== -->
+    <div id="view-result" class="view">
+        <div class="result-wrapper" id="result-content"></div>
+    </div>
+
+    <!-- ==================== DASHBOARD VIEW ==================== -->
+    <div id="view-dashboard" class="view">
+        <div class="dashboard-wrapper" id="dashboard-content"></div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast hidden" id="toast"></div>
+
+    <script>
+    // ==================== DATA & CONFIG ====================
+    const STORAGE_KEY = 'ki_survey_responses';
+
+    const CATEGORIES = [
+        { id: 'strategy', name: 'Geschäftsmodell & Strategie', color: '#c4d600' },
+        { id: 'organization', name: 'Organisation & Prozesse', color: '#E7017F' },
+        { id: 'culture', name: 'Menschen & Kultur', color: '#00B4D8' },
+        { id: 'technology', name: 'Technologie & Daten', color: '#FF6B35' },
+        { id: 'processes', name: 'Prozesse & Kunden', color: '#7B2CBF' },
+        { id: 'legal', name: 'Recht & Ethik', color: '#2EC4B6' }
+    ];
+
+    const MATURITY_LEVELS = [
+        { level: 1, name: 'Initiierung', desc: 'Erste Überlegungen, keine strukturierte KI-Nutzung' },
+        { level: 2, name: 'Entwicklung', desc: 'Pilotprojekte und erste Strukturen werden aufgebaut' },
+        { level: 3, name: 'Anwendung', desc: 'KI wird aktiv in mehreren Bereichen eingesetzt' },
+        { level: 4, name: 'Integration', desc: 'KI ist fest in Strategie und Prozesse integriert' },
+        { level: 5, name: 'Optimierung', desc: 'KI treibt Innovation und kontinuierliche Verbesserung' }
+    ];
+
+    const QUESTIONS = [
+        // Geschäftsmodell & Strategie
+        {
+            id: 'strategy_1',
+            category: 'strategy',
+            text: 'Wie würdest Du den aktuellen Stand Eurer KI-Strategie beschreiben?',
+            options: [
+                'Wir haben noch keine KI-Strategie. Das Thema wird nur vereinzelt diskutiert.',
+                'Wir haben erste Ideen und testen KI in Pilotprojekten, aber ohne klaren strategischen Rahmen.',
+                'Wir haben eine KI-Strategie entwickelt, die auf unsere Geschäftsziele abgestimmt ist.',
+                'KI ist fester Bestandteil unserer Unternehmensstrategie und treibt neue Geschäftsmodelle.',
+                'KI ist der zentrale Treiber unserer strategischen Planung – wir gestalten damit aktiv neue Märkte.'
+            ]
+        },
+        {
+            id: 'strategy_2',
+            category: 'strategy',
+            text: 'Inwieweit beeinflusst KI bereits Euer Geschäftsmodell?',
+            options: [
+                'KI hat keinen Einfluss auf unser Geschäftsmodell.',
+                'Wir evaluieren, wie KI einzelne Bereiche unseres Geschäftsmodells verbessern könnte.',
+                'KI hat bereits Teile unseres Geschäftsmodells verändert (z.B. neue Services oder Effizienzgewinne).',
+                'Unser Geschäftsmodell wurde durch KI signifikant transformiert.',
+                'KI ermöglicht uns völlig neue Geschäftsmodelle und Ertragsquellen.'
+            ]
+        },
+        // Organisation & Prozesse
+        {
+            id: 'organization_1',
+            category: 'organization',
+            text: 'Gibt es in Eurem Unternehmen dedizierte Strukturen oder Teams für KI-Themen?',
+            options: [
+                'Nein, es gibt keine dedizierten KI-Strukturen oder -Verantwortlichen.',
+                'Einzelne Mitarbeiter beschäftigen sich nebenbei mit KI, aber ohne feste Rolle.',
+                'Es gibt ein kleines Team oder klare Verantwortliche für KI-Projekte.',
+                'Abteilungsübergreifende KI-Teams arbeiten koordiniert an verschiedenen Initiativen.',
+                'KI-Kompetenz ist in allen Abteilungen verankert, mit zentraler Koordination.'
+            ]
+        },
+        {
+            id: 'organization_2',
+            category: 'organization',
+            text: 'Wie stark ist KI in Eure täglichen Arbeitsprozesse integriert?',
+            options: [
+                'KI spielt in unseren täglichen Prozessen keine Rolle.',
+                'In einzelnen Bereichen werden erste KI-Tools getestet.',
+                'KI unterstützt mehrere unserer Kernprozesse im täglichen Betrieb.',
+                'KI ist in die meisten unserer operativen Prozesse integriert.',
+                'Unsere Prozesse sind durchgängig KI-gestützt und werden kontinuierlich optimiert.'
+            ]
+        },
+        // Menschen & Kultur
+        {
+            id: 'culture_1',
+            category: 'culture',
+            text: 'Wie schätzt Du die KI-Kompetenzen in Eurem Team ein?',
+            options: [
+                'Die meisten Mitarbeiter haben kaum Berührungspunkte mit KI.',
+                'Einzelne Mitarbeiter haben sich Grundkenntnisse angeeignet.',
+                'Viele Mitarbeiter haben anwendungsbezogene KI-Kompetenzen und nutzen KI-Tools.',
+                'KI-Kompetenzen sind breit im Team verankert, mit spezialisierten Experten.',
+                'Das Team verfügt über exzellente KI-Kompetenzen und entwickelt diese kontinuierlich weiter.'
+            ]
+        },
+        {
+            id: 'culture_2',
+            category: 'culture',
+            text: 'Wie offen ist Eure Unternehmenskultur gegenüber KI-Veränderungen?',
+            options: [
+                'Es gibt Skepsis und Ängste – KI wird eher als Bedrohung wahrgenommen.',
+                'Die Offenheit wächst, aber es gibt noch viele Vorbehalte.',
+                'Die Mehrheit steht KI positiv gegenüber und ist bereit, Neues auszuprobieren.',
+                'Es herrscht eine innovationsfreundliche Kultur, KI wird aktiv gefordert.',
+                'KI-Innovation ist Teil unserer DNA – alle ziehen begeistert an einem Strang.'
+            ]
+        },
+        // Technologie & Daten
+        {
+            id: 'technology_1',
+            category: 'technology',
+            text: 'Wie gut ist Eure technische Infrastruktur auf KI vorbereitet?',
+            options: [
+                'Unsere IT-Infrastruktur hat keinen Bezug zu KI-Anwendungen.',
+                'Wir haben erste Tools und Plattformen für KI-Experimente eingeführt.',
+                'Unsere Infrastruktur unterstützt aktiv KI-Anwendungen in mehreren Bereichen.',
+                'Wir verfügen über eine integrierte, skalierbare KI-Plattform.',
+                'Unsere Technologie-Infrastruktur ist State-of-the-Art und ermöglicht Echtzeit-KI.'
+            ]
+        },
+        {
+            id: 'technology_2',
+            category: 'technology',
+            text: 'Wie strukturiert und verfügbar sind Eure Daten für KI-Anwendungen?',
+            options: [
+                'Unsere Daten sind größtenteils unstrukturiert und nicht für KI nutzbar.',
+                'Erste Datenquellen werden erschlossen und aufbereitet.',
+                'Daten werden systematisch gesammelt und für KI-Projekte bereitgestellt.',
+                'Wir haben eine umfassende Datenstrategie mit hoher Datenqualität.',
+                'Unsere Daten sind in Echtzeit verfügbar, hochqualitativ und vollständig KI-ready.'
+            ]
+        },
+        // Prozesse & Kunden
+        {
+            id: 'processes_1',
+            category: 'processes',
+            text: 'In welchem Umfang nutzt Ihr KI zur Optimierung der Kundeninteraktion?',
+            options: [
+                'KI spielt bei unserer Kundeninteraktion keine Rolle.',
+                'Wir testen erste KI-Anwendungen im Kundenservice (z.B. Chatbot-Piloten).',
+                'KI unterstützt unsere Kundeninteraktion in mehreren Kanälen.',
+                'Kundeninteraktion ist personalisiert und datengesteuert durch KI.',
+                'KI ermöglicht vorausschauende, maßgeschneiderte Kundenerlebnisse in Echtzeit.'
+            ]
+        },
+        {
+            id: 'processes_2',
+            category: 'processes',
+            text: 'Wie stark sind Eure Geschäftsprozesse bereits durch KI automatisiert?',
+            options: [
+                'Keine unserer Prozesse sind durch KI automatisiert.',
+                'Einzelne Routineaufgaben werden durch KI-Tools unterstützt.',
+                'Mehrere Kernprozesse sind durch KI teilautomatisiert.',
+                'Die meisten operativen Prozesse werden durch KI unterstützt oder automatisiert.',
+                'Unsere gesamte Wertschöpfungskette wird durch KI optimiert und automatisiert.'
+            ]
+        },
+        // Recht & Ethik
+        {
+            id: 'legal_1',
+            category: 'legal',
+            text: 'Wie gut seid Ihr bei Datenschutz und ethischen Richtlinien für KI aufgestellt?',
+            options: [
+                'Wir haben uns noch nicht mit Datenschutz/Ethik im KI-Kontext beschäftigt.',
+                'Wir beginnen, grundlegende rechtliche Anforderungen (z.B. DSGVO) zu prüfen.',
+                'Es existieren klare Richtlinien, und Mitarbeiter werden regelmäßig geschult.',
+                'Datenschutz und Ethik sind vollständig in alle KI-Projekte integriert, mit regelmäßigen Audits.',
+                'Wir setzen Branchenstandards und entwickeln proaktiv ethische KI-Leitlinien.'
+            ]
+        },
+        // Transformationsansatz
+        {
+            id: 'approach',
+            category: 'approach',
+            text: 'Welchen Ansatz bevorzugst Du für die KI-Transformation Eures Unternehmens?',
+            type: 'approach',
+            options: [
+                { id: 'evolutionary', title: 'Evolutionär', desc: 'Schrittweise Integration von KI in bestehende Prozesse. Lernen, testen, optimieren – mit überschaubarem Risiko und kontinuierlichem Fortschritt.', icon: '🌱' },
+                { id: 'revolutionary', title: 'Revolutionär', desc: 'Mutige, umfassende Transformation des Geschäftsmodells durch KI. Schnelle Veränderung, hoher Impact – für First-Mover-Vorteile.', icon: '🚀' }
+            ]
+        }
+    ];
+
+    // ==================== STATE ====================
+    let currentQuestion = 0;
+    let answers = {};
+    let currentCompany = '';
+    let currentParticipant = '';
+
+    // ==================== UTILITIES ====================
+    function generateId() {
+        return Date.now().toString(36) + Math.random().toString(36).substr(2);
+    }
+
+    function getResponses() {
+        const data = localStorage.getItem(STORAGE_KEY);
+        return data ? JSON.parse(data) : [];
+    }
+
+    function saveResponse(response) {
+        const responses = getResponses();
+        responses.push(response);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(responses));
+    }
+
+    function deleteResponse(id) {
+        const responses = getResponses().filter(r => r.id !== id);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(responses));
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    function getScoreColor(score) {
+        if (score <= 1.5) return '#ef4444';
+        if (score <= 2.5) return '#f97316';
+        if (score <= 3.5) return '#eab308';
+        if (score <= 4.5) return '#22c55e';
+        return '#c4d600';
+    }
+
+    function getScoreText(score) {
+        if (score <= 1.5) return 'Initiierung – Erste Schritte stehen bevor';
+        if (score <= 2.5) return 'Entwicklung – Auf dem richtigen Weg';
+        if (score <= 3.5) return 'Anwendung – Gute Fortschritte erkennbar';
+        if (score <= 4.5) return 'Integration – Fortgeschrittener KI-Einsatz';
+        return 'Optimierung – Vorreiter im KI-Bereich';
+    }
+
+    function getCategoryScoreText(catId, score) {
+        const cat = CATEGORIES.find(c => c.id === catId);
+        const level = Math.round(score);
+        const ml = MATURITY_LEVELS[level - 1];
+        return ml ? ml.desc : '';
+    }
+
+    // ==================== VIEW MANAGEMENT ====================
+    function showView(viewName) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById('view-' + viewName).classList.add('active');
+
+        document.querySelectorAll('.header-nav button').forEach(b => b.classList.remove('active'));
+        const navBtn = document.getElementById('nav-' + viewName);
+        if (navBtn) navBtn.classList.add('active');
+
+        if (viewName === 'dashboard') renderDashboard();
+    }
+
+    // ==================== SURVEY LOGIC ====================
+    function startSurvey() {
+        currentCompany = document.getElementById('company-name').value.trim();
+        currentParticipant = document.getElementById('participant-name').value.trim();
+
+        if (!currentCompany || !currentParticipant) {
+            showToast('Bitte fülle beide Felder aus.');
+            return;
+        }
+
+        currentQuestion = 0;
+        answers = {};
+        showView('survey');
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const q = QUESTIONS[currentQuestion];
+        const total = QUESTIONS.length;
+        const cat = CATEGORIES.find(c => c.id === q.category);
+        const catName = cat ? cat.name : 'Transformationsansatz';
+
+        // Progress
+        document.getElementById('progress-category').textContent = catName;
+        document.getElementById('progress-count').textContent = `Frage ${currentQuestion + 1} von ${total}`;
+        document.getElementById('progress-fill').style.width = `${((currentQuestion + 1) / total) * 100}%`;
+
+        // Navigation
+        document.getElementById('btn-prev').style.visibility = currentQuestion === 0 ? 'hidden' : 'visible';
+        const isLast = currentQuestion === total - 1;
+        document.getElementById('btn-next').textContent = isLast ? 'Auswertung anzeigen' : 'Weiter';
+
+        const container = document.getElementById('question-container');
+
+        if (q.type === 'approach') {
+            container.innerHTML = `
+                <div class="question-card">
+                    <div class="question-category">${catName}</div>
+                    <div class="question-text">${q.text}</div>
+                    <div class="approach-options">
+                        ${q.options.map(opt => `
+                            <div class="approach-card ${answers[q.id] === opt.id ? 'selected' : ''}"
+                                 onclick="selectApproach('${q.id}', '${opt.id}')">
+                                <div class="approach-icon">${opt.icon}</div>
+                                <div class="approach-title">${opt.title}</div>
+                                <div class="approach-desc">${opt.desc}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        } else {
+            container.innerHTML = `
+                <div class="question-card">
+                    <div class="question-category">${catName}</div>
+                    <div class="question-text">${q.text}</div>
+                    <div class="answer-options">
+                        ${q.options.map((opt, i) => {
+                            const level = i + 1;
+                            const ml = MATURITY_LEVELS[i];
+                            return `
+                                <div class="answer-option ${answers[q.id] === level ? 'selected' : ''}"
+                                     onclick="selectAnswer('${q.id}', ${level})">
+                                    <div class="answer-radio"></div>
+                                    <div>
+                                        <div class="answer-level">Stufe ${level}: ${ml.name}</div>
+                                        <div class="answer-text">${opt}</div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    function selectAnswer(qId, level) {
+        answers[qId] = level;
+        renderQuestion();
+    }
+
+    function selectApproach(qId, approach) {
+        answers[qId] = approach;
+        renderQuestion();
+    }
+
+    function nextQuestion() {
+        const q = QUESTIONS[currentQuestion];
+        if (answers[q.id] === undefined) {
+            showToast('Bitte wähle eine Antwort aus.');
+            return;
+        }
+
+        if (currentQuestion < QUESTIONS.length - 1) {
+            currentQuestion++;
+            renderQuestion();
+        } else {
+            finishSurvey();
+        }
+    }
+
+    function prevQuestion() {
+        if (currentQuestion > 0) {
+            currentQuestion--;
+            renderQuestion();
+        }
+    }
+
+    function finishSurvey() {
+        const scores = {};
+        CATEGORIES.forEach(cat => {
+            const catQuestions = QUESTIONS.filter(q => q.category === cat.id && q.type !== 'approach');
+            if (catQuestions.length > 0) {
+                const sum = catQuestions.reduce((acc, q) => acc + (answers[q.id] || 0), 0);
+                scores[cat.id] = Math.round((sum / catQuestions.length) * 10) / 10;
+            }
+        });
+
+        const scoreValues = Object.values(scores);
+        scores.overall = Math.round((scoreValues.reduce((a, b) => a + b, 0) / scoreValues.length) * 10) / 10;
+
+        const response = {
+            id: generateId(),
+            company: currentCompany,
+            participant: currentParticipant,
+            timestamp: new Date().toISOString(),
+            answers: { ...answers },
+            scores: scores
+        };
+
+        saveResponse(response);
+        showResult(response);
+    }
+
+    // ==================== RESULT VIEW ====================
+    function showResult(response) {
+        showView('result');
+        const container = document.getElementById('result-content');
+        const scorePct = (response.scores.overall / 5) * 100;
+        const approach = response.answers.approach === 'revolutionary' ? 'Revolutionär' : 'Evolutionär';
+        const approachIcon = response.answers.approach === 'revolutionary' ? '🚀' : '🌱';
+
+        container.innerHTML = `
+            <div class="result-header">
+                <h2>Dein KI-Reifegrad Ergebnis</h2>
+                <p>${response.participant} | ${response.company}</p>
+            </div>
+
+            <div class="result-score-hero">
+                <div class="score-circle" style="--score-pct: ${scorePct}">
+                    <div class="score-circle-inner">
+                        <div class="score-value">${response.scores.overall}</div>
+                        <div class="score-label">von 5.0</div>
+                    </div>
+                </div>
+                <div class="score-meta">
+                    ${CATEGORIES.map(cat => `
+                        <div class="score-meta-item">
+                            <div class="score-meta-dot" style="background: ${cat.color}"></div>
+                            <span class="score-meta-label">${cat.name}</span>
+                            <span class="score-meta-value">${response.scores[cat.id]}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>Reifegrad-Profil</h3>
+                <div class="chart-canvas-wrapper">
+                    <canvas id="result-radar-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="approach-result">
+                <h3>Dein bevorzugter Transformationsansatz</h3>
+                <div class="approach-badge">${approachIcon} ${approach}</div>
+            </div>
+
+            <div class="category-breakdown">
+                ${CATEGORIES.map(cat => {
+                    const score = response.scores[cat.id];
+                    const pct = (score / 5) * 100;
+                    return `
+                        <div class="category-card">
+                            <div class="category-card-header">
+                                <span class="category-name">${cat.name}</span>
+                                <span class="category-score">${score}</span>
+                            </div>
+                            <div class="category-bar">
+                                <div class="category-bar-fill" style="width: ${pct}%; background: ${cat.color}"></div>
+                            </div>
+                            <div class="category-desc">${getCategoryScoreText(cat.id, score)}</div>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+
+            <div class="chart-container">
+                <h3>Gesamteinschätzung</h3>
+                <p style="color: var(--gray-300); font-size: 15px; line-height: 1.7;">
+                    ${getScoreText(response.scores.overall)}.
+                    ${response.scores.overall < 3 ?
+                        'Der KI-Strategie-Sprint des Koerting Institute kann Euch helfen, die nächsten konkreten Schritte zu identifizieren und eine klare Roadmap zu entwickeln.' :
+                        'Ihr habt bereits eine solide Basis. Der KI-Strategie-Sprint kann Euch helfen, die nächsten Game Changer zu identifizieren und Euren Vorsprung auszubauen.'}
+                </p>
+            </div>
+
+            <div class="result-actions">
+                <button class="btn btn-primary" onclick="showView('start')">Neue Umfrage</button>
+                <button class="btn btn-secondary" onclick="showView('dashboard')">Dashboard öffnen</button>
+                <button class="btn btn-secondary" onclick="window.print()">Als PDF drucken</button>
+            </div>
+        `;
+
+        // Render radar chart
+        setTimeout(() => renderRadarChart('result-radar-chart', response.scores), 100);
+    }
+
+    // ==================== CHARTS ====================
+    function renderRadarChart(canvasId, scores, title) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+
+        const ctx = canvas.getContext('2d');
+
+        // Destroy existing chart if any
+        const existingChart = Chart.getChart(canvas);
+        if (existingChart) existingChart.destroy();
+
+        return new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: CATEGORIES.map(c => c.name),
+                datasets: [{
+                    label: title || 'Reifegrad',
+                    data: CATEGORIES.map(c => scores[c.id] || 0),
+                    backgroundColor: 'rgba(196, 214, 0, 0.15)',
+                    borderColor: '#c4d600',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#c4d600',
+                    pointBorderColor: '#c4d600',
+                    pointHoverBackgroundColor: '#E7017F',
+                    pointHoverBorderColor: '#E7017F',
+                    pointRadius: 5,
+                    pointHoverRadius: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    r: {
+                        min: 0,
+                        max: 5,
+                        ticks: {
+                            stepSize: 1,
+                            color: 'rgba(255,255,255,0.4)',
+                            backdropColor: 'transparent',
+                            font: { size: 11 }
+                        },
+                        grid: {
+                            color: 'rgba(255,255,255,0.08)'
+                        },
+                        angleLines: {
+                            color: 'rgba(255,255,255,0.08)'
+                        },
+                        pointLabels: {
+                            color: 'rgba(255,255,255,0.7)',
+                            font: { size: 11, weight: '500' },
+                            padding: 16
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function renderMultiRadarChart(canvasId, datasets) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+
+        const ctx = canvas.getContext('2d');
+        const existingChart = Chart.getChart(canvas);
+        if (existingChart) existingChart.destroy();
+
+        const colors = ['#c4d600', '#E7017F', '#00B4D8', '#FF6B35', '#7B2CBF', '#2EC4B6', '#FFD700', '#FF4444'];
+
+        return new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: CATEGORIES.map(c => c.name),
+                datasets: datasets.map((ds, i) => ({
+                    label: ds.label,
+                    data: CATEGORIES.map(c => ds.scores[c.id] || 0),
+                    backgroundColor: `${colors[i % colors.length]}20`,
+                    borderColor: colors[i % colors.length],
+                    borderWidth: 2,
+                    pointBackgroundColor: colors[i % colors.length],
+                    pointRadius: 4
+                }))
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'bottom',
+                        labels: {
+                            color: 'rgba(255,255,255,0.7)',
+                            padding: 16,
+                            font: { size: 12 }
+                        }
+                    }
+                },
+                scales: {
+                    r: {
+                        min: 0,
+                        max: 5,
+                        ticks: {
+                            stepSize: 1,
+                            color: 'rgba(255,255,255,0.4)',
+                            backdropColor: 'transparent',
+                            font: { size: 11 }
+                        },
+                        grid: { color: 'rgba(255,255,255,0.08)' },
+                        angleLines: { color: 'rgba(255,255,255,0.08)' },
+                        pointLabels: {
+                            color: 'rgba(255,255,255,0.7)',
+                            font: { size: 11, weight: '500' },
+                            padding: 16
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function renderBarChart(canvasId, data) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+
+        const ctx = canvas.getContext('2d');
+        const existingChart = Chart.getChart(canvas);
+        if (existingChart) existingChart.destroy();
+
+        return new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: CATEGORIES.map(c => c.name),
+                datasets: [{
+                    label: 'Durchschnittlicher Reifegrad',
+                    data: CATEGORIES.map(c => data[c.id] || 0),
+                    backgroundColor: CATEGORIES.map(c => c.color + '80'),
+                    borderColor: CATEGORIES.map(c => c.color),
+                    borderWidth: 1,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                indexAxis: 'y',
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        min: 0,
+                        max: 5,
+                        ticks: {
+                            stepSize: 1,
+                            color: 'rgba(255,255,255,0.5)',
+                            font: { size: 11 }
+                        },
+                        grid: { color: 'rgba(255,255,255,0.06)' }
+                    },
+                    y: {
+                        ticks: {
+                            color: 'rgba(255,255,255,0.7)',
+                            font: { size: 12 }
+                        },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+    }
+
+    function renderDonutChart(canvasId, evoCount, revCount) {
+        const canvas = document.getElementById(canvasId);
+        if (!canvas) return;
+
+        const ctx = canvas.getContext('2d');
+        const existingChart = Chart.getChart(canvas);
+        if (existingChart) existingChart.destroy();
+
+        return new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Evolutionär', 'Revolutionär'],
+                datasets: [{
+                    data: [evoCount, revCount],
+                    backgroundColor: ['#c4d600', '#E7017F'],
+                    borderColor: ['#c4d60040', '#E7017F40'],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                cutout: '65%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: 'rgba(255,255,255,0.7)',
+                            padding: 16,
+                            font: { size: 13 }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // ==================== DASHBOARD ====================
+    function renderDashboard() {
+        const container = document.getElementById('dashboard-content');
+        const allResponses = getResponses();
+
+        if (allResponses.length === 0) {
+            container.innerHTML = `
+                <div class="dashboard-header">
+                    <div>
+                        <h2>Dashboard</h2>
+                        <p>Übersicht aller Umfrage-Ergebnisse</p>
+                    </div>
+                </div>
+                <div class="empty-state">
+                    <div class="empty-state-icon">📊</div>
+                    <h3>Noch keine Ergebnisse</h3>
+                    <p>Starte die erste Umfrage, um hier Ergebnisse zu sehen.</p>
+                    <button class="btn btn-primary" onclick="showView('start')">Umfrage starten</button>
+                </div>
+            `;
+            return;
+        }
+
+        // Get unique companies
+        const companies = [...new Set(allResponses.map(r => r.company))];
+        const selectedCompany = document.getElementById('company-filter')?.value || companies[0];
+        const filtered = selectedCompany === '__all__' ? allResponses : allResponses.filter(r => r.company === selectedCompany);
+
+        // Calculate aggregated scores
+        const avgScores = {};
+        CATEGORIES.forEach(cat => {
+            avgScores[cat.id] = Math.round((filtered.reduce((sum, r) => sum + (r.scores[cat.id] || 0), 0) / filtered.length) * 10) / 10;
+        });
+        avgScores.overall = Math.round((CATEGORIES.reduce((sum, cat) => sum + avgScores[cat.id], 0) / CATEGORIES.length) * 10) / 10;
+
+        // Approach distribution
+        const evoCount = filtered.filter(r => r.answers.approach === 'evolutionary').length;
+        const revCount = filtered.filter(r => r.answers.approach === 'revolutionary').length;
+
+        container.innerHTML = `
+            <div class="dashboard-header">
+                <div>
+                    <h2>Dashboard</h2>
+                    <p>Übersicht aller Umfrage-Ergebnisse</p>
+                </div>
+                <div class="dashboard-controls">
+                    <select class="filter-select" id="company-filter" onchange="renderDashboard()">
+                        <option value="__all__" ${selectedCompany === '__all__' ? 'selected' : ''}>Alle Unternehmen</option>
+                        ${companies.map(c => `<option value="${c}" ${selectedCompany === c ? 'selected' : ''}>${c}</option>`).join('')}
+                    </select>
+                    <button class="btn btn-secondary btn-sm" onclick="window.print()">PDF Export</button>
+                </div>
+            </div>
+
+            <div class="admin-bar">
+                <span>Admin: ${allResponses.length} Antworten gespeichert (localStorage)</span>
+                <button class="btn btn-sm" style="background: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid rgba(239,68,68,0.3);"
+                        onclick="if(confirm('Alle gespeicherten Antworten unwiderruflich löschen?')){localStorage.removeItem('${STORAGE_KEY}');renderDashboard();showToast('Alle Daten gelöscht.');}">
+                    Alle Daten löschen
+                </button>
+            </div>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Teilnehmer</div>
+                    <div class="stat-value">${filtered.length}</div>
+                    <div class="stat-sub">${selectedCompany === '__all__' ? `${companies.length} Unternehmen` : selectedCompany}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Gesamt-Reifegrad</div>
+                    <div class="stat-value">${avgScores.overall}</div>
+                    <div class="stat-sub">von 5.0 Punkten</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Stärkste Kategorie</div>
+                    <div class="stat-value" style="font-size: 20px;">${CATEGORIES.reduce((best, cat) => avgScores[cat.id] > avgScores[best.id] ? cat : best, CATEGORIES[0]).name}</div>
+                    <div class="stat-sub">${Math.max(...CATEGORIES.map(c => avgScores[c.id]))} Punkte</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Transformationsansatz</div>
+                    <div class="stat-value" style="font-size: 20px;">${evoCount >= revCount ? '🌱 Evolutionär' : '🚀 Revolutionär'}</div>
+                    <div class="stat-sub">${Math.round((Math.max(evoCount, revCount) / filtered.length) * 100)}% der Teilnehmer</div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="dashboard-grid">
+                <div class="chart-container">
+                    <h3>Aggregiertes Reifegrad-Profil</h3>
+                    <div class="chart-canvas-wrapper">
+                        <canvas id="dashboard-radar-chart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <h3>Reifegrad nach Kategorie</h3>
+                    <canvas id="dashboard-bar-chart"></canvas>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="chart-container">
+                    <h3>Transformationsansatz-Verteilung</h3>
+                    <div class="chart-canvas-wrapper" style="max-width: 280px;">
+                        <canvas id="dashboard-donut-chart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <h3>Vergleich aller Teilnehmer</h3>
+                    <div class="chart-canvas-wrapper">
+                        <canvas id="dashboard-multi-radar"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Participants -->
+            <div class="participants-section">
+                <h3>Teilnehmer (${filtered.length})</h3>
+                ${filtered.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)).map(r => {
+                    const date = new Date(r.timestamp);
+                    const dateStr = date.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                    const approachLabel = r.answers.approach === 'revolutionary' ? '🚀' : '🌱';
+                    return `
+                        <div class="participant-row">
+                            <div>
+                                <div class="participant-name">${r.participant} ${approachLabel}</div>
+                                <div class="participant-company">${r.company}</div>
+                            </div>
+                            <div class="participant-date">${dateStr}</div>
+                            <div class="participant-score">${r.scores.overall}/5.0</div>
+                            <div class="participant-actions">
+                                <button class="btn btn-secondary btn-sm" onclick="showResultById('${r.id}')">Details</button>
+                                <button class="btn btn-sm" style="background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.2);"
+                                        onclick="if(confirm('Antwort von ${r.participant} löschen?')){deleteResponse('${r.id}');renderDashboard();}">Löschen</button>
+                            </div>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+
+            <!-- Individual Radar Charts -->
+            <h3 class="mb-16" style="font-size: 18px; font-weight: 700;">Einzelergebnisse</h3>
+            <div class="individual-results">
+                ${filtered.map(r => `
+                    <div class="individual-card">
+                        <div class="individual-card-header">
+                            <h4>${r.participant}</h4>
+                            <span class="score-badge">${r.scores.overall}/5.0</span>
+                        </div>
+                        <canvas id="individual-chart-${r.id}"></canvas>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+
+        // Render all charts
+        setTimeout(() => {
+            renderRadarChart('dashboard-radar-chart', avgScores, 'Team-Durchschnitt');
+            renderBarChart('dashboard-bar-chart', avgScores);
+            renderDonutChart('dashboard-donut-chart', evoCount, revCount);
+
+            // Multi-radar with all participants
+            const datasets = filtered.map(r => ({
+                label: r.participant,
+                scores: r.scores
+            }));
+            renderMultiRadarChart('dashboard-multi-radar', datasets);
+
+            // Individual charts
+            filtered.forEach(r => {
+                renderRadarChart('individual-chart-' + r.id, r.scores, r.participant);
+            });
+        }, 150);
+    }
+
+    function showResultById(id) {
+        const response = getResponses().find(r => r.id === id);
+        if (response) showResult(response);
+    }
+
+    // ==================== KEYBOARD NAVIGATION ====================
+    document.addEventListener('keydown', (e) => {
+        const surveyView = document.getElementById('view-survey');
+        if (!surveyView.classList.contains('active')) return;
+
+        if (e.key === 'ArrowRight' || e.key === 'Enter') {
+            e.preventDefault();
+            nextQuestion();
+        } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            prevQuestion();
+        } else if (e.key >= '1' && e.key <= '5') {
+            const q = QUESTIONS[currentQuestion];
+            if (q.type !== 'approach') {
+                selectAnswer(q.id, parseInt(e.key));
+            }
+        }
+    });
+
+    // ==================== INIT ====================
+    // Check if there are existing responses and auto-show dashboard
+    if (getResponses().length > 0) {
+        // Still show start view by default
+    }
+    </script>
+</body>
+</html>
